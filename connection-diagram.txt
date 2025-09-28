@@ -1,0 +1,39 @@
+
+                +----------------+
+                |     ESP32      |
+                |                |
+   GPIO25 ------+-----> IN1 (DRV8833 #1)
+   GPIO26 ------+-----> IN2 (DRV8833 #1)
+   GPIO27 ------+-----> IN3 (DRV8833 #1)
+   GPIO14 ------+-----> IN4 (DRV8833 #1)
+
+   GPIO32 ------+-----> IN1 (DRV8833 #2)
+   GPIO33 ------+-----> IN2 (DRV8833 #2)
+   GPIO18 ------+-----> IN3 (DRV8833 #2)
+   GPIO19 ------+-----> IN4 (DRV8833 #2)
+
+   3.3V   ------+-----> VCC (both DRV8833)
+   GND    ------+-----> GND (both DRV8833)
+                +----------------+
+
+                 | Shared GND
+
+                +----------------+
+                |   Battery 7.4V |
+                |                |
+   + ----> VCC (DRV8833 #1 & #2)
+   - ----> GND (common with ESP32 + DRV8833)
+                +----------------+
+
+
+        DRV8833 #1                     DRV8833 #2
+   +----------------+              +----------------+
+   IN1 <- GPIO25    |              IN1 <- GPIO32    |
+   IN2 <- GPIO26    |              IN2 <- GPIO33    |
+   IN3 <- GPIO27    |              IN3 <- GPIO18    |
+   IN4 <- GPIO14    |              IN4 <- GPIO19    |
+   VCC <- Battery + |              VCC <- Battery + |
+   GND <- Battery - |              GND <- Battery - |
+   OUT1/OUT2 -> M1  |              OUT1/OUT2 -> M3  |
+   OUT3/OUT4 -> M2  |              OUT3/OUT4 -> M4  |
+   +----------------+              +----------------+
