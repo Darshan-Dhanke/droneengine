@@ -2,17 +2,19 @@
 #include <WiFiUdp.h>
 
 // --- Motor pins ---
-// DRV8833 #1
+// DRV #1
 #define M1_IN1 25
 #define M1_IN2 26
-#define M2_IN1 27
-#define M2_IN2 14
 
-// DRV8833 #2
+#define M2_IN1 13
+#define M2_IN2 27
+
+// DRV #2
 #define M3_IN1 32
 #define M3_IN2 33
-#define M4_IN1 18
-#define M4_IN2 19
+
+#define M4_IN1 19
+#define M4_IN2 18
 
 // --- Wi-Fi AP ---
 const char* ssid     = "ESP32-Drone";
@@ -46,14 +48,34 @@ void motorControl(int in1, int in2, int dir) {
   else { digitalWrite(in1, LOW); digitalWrite(in2, LOW); } // stop
 }
 
+// Failsafe: stop all motors if no packet arrives for this long
+const unsigned long FAILSAFE_MS = 500;
+unsigned long lastPacketMs = 0;
+bool motorsActive = false;
+
+void stopAllMotors() {
+  motorControl(M1_IN1, M1_IN2, 0);
+  motorControl(M2_IN1, M2_IN2, 0);
+  motorControl(M3_IN1, M3_IN2, 0);
+  motorControl(M4_IN1, M4_IN2, 0);
+}
+
 void loop() {
+  if (motorsActive && millis() - lastPacketMs > FAILSAFE_MS) {
+    stopAllMotors();
+    motorsActive = false;
+    Serial.println("FAILSAFE: link lost, motors stopped");
+  }
+
   int packetSize = udp.parsePacket();
   if (packetSize) {
     char incoming[128];
     int len = udp.read(incoming, 127);
-    if (len > 0) incoming[len] = '\0';
+    if (len <= 0) return;
+    incoming[len] = '\0';
+    lastPacketMs = millis();
+    motorsActive = true;
 
-    Serial.print("Received UDP: ");
     Serial.println(incoming);
 
     float x=0, y=0, z=0, w=0;
