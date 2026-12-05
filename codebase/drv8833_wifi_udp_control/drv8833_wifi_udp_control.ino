@@ -6,15 +6,15 @@
 #define M1_IN1 25
 #define M1_IN2 26
 
-#define M2_IN1 13
-#define M2_IN2 27
+#define M2_IN1 27
+#define M2_IN2 14
 
 // DRV #2
 #define M3_IN1 32
 #define M3_IN2 33
 
-#define M4_IN1 19
-#define M4_IN2 18
+#define M4_IN1 18
+#define M4_IN2 19
 
 // --- Wi-Fi AP ---
 const char* ssid     = "ESP32-Drone";
